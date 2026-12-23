@@ -1,4 +1,3 @@
-"""Integration tests for the MISTY1 educational project."""
 import hashlib
 import tempfile
 import sys
