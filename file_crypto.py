@@ -1,4 +1,3 @@
-"""CBC/PKCS#7 file container and Encrypt-then-MAC helpers."""
 from __future__ import annotations
 import hmac as std_hmac
 import secrets
@@ -10,7 +9,6 @@ FILE_MAGIC = b"M1F1"
 TAG_SIZE = HASH_SIZE
 
 def pkcs7_pad(data: bytes, block_size: int = BLOCK_SIZE) -> bytes:
-    """Apply PKCS#7 padding (always appends at least one byte)."""
     if not 1 <= block_size <= 255:
         raise ValueError("PKCS#7 block size must be in the range 1..255.")
     pad_len = block_size - (len(data) % block_size)
@@ -18,7 +16,6 @@ def pkcs7_pad(data: bytes, block_size: int = BLOCK_SIZE) -> bytes:
 
 
 def pkcs7_unpad(data: bytes, block_size: int = BLOCK_SIZE) -> bytes:
-    """Remove and validate PKCS#7 padding."""
     if not data or len(data) % block_size:
         raise ValueError("Invalid padded data length.")
     pad_len = data[-1]
@@ -28,7 +25,6 @@ def pkcs7_unpad(data: bytes, block_size: int = BLOCK_SIZE) -> bytes:
 
 
 def cbc_encrypt_raw(plaintext: bytes, key: bytes, iv: bytes) -> bytes:
-    """CBC encryption without padding; plaintext length must be a multiple of 8."""
     _check_key(key)
     if len(iv) != BLOCK_SIZE:
         raise ValueError("CBC IV must be exactly 8 bytes.")
@@ -45,7 +41,6 @@ def cbc_encrypt_raw(plaintext: bytes, key: bytes, iv: bytes) -> bytes:
 
 
 def cbc_decrypt_raw(ciphertext: bytes, key: bytes, iv: bytes) -> bytes:
-    """CBC decryption without padding; ciphertext length must be a multiple of 8."""
     _check_key(key)
     if len(iv) != BLOCK_SIZE:
         raise ValueError("CBC IV must be exactly 8 bytes.")
@@ -62,7 +57,6 @@ def cbc_decrypt_raw(ciphertext: bytes, key: bytes, iv: bytes) -> bytes:
 
 
 def seal_bytes(plaintext: bytes, encryption_key: bytes, mac_key: bytes) -> bytes:
-    """Encrypt-then-MAC file/container format: magic || IV || CBC || HMAC."""
     _check_key(encryption_key)
     if not isinstance(plaintext, bytes):
         raise TypeError("Plaintext must be bytes.")
@@ -74,7 +68,6 @@ def seal_bytes(plaintext: bytes, encryption_key: bytes, mac_key: bytes) -> bytes
 
 
 def open_bytes(package: bytes, encryption_key: bytes, mac_key: bytes) -> bytes:
-    """Verify tag first, then CBC-decrypt and remove PKCS#7 padding."""
     _check_key(encryption_key)
     minimum = len(FILE_MAGIC) + BLOCK_SIZE + BLOCK_SIZE + TAG_SIZE
     if not isinstance(package, bytes) or len(package) < minimum:
